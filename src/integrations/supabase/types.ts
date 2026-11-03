@@ -93,6 +93,41 @@ export type Database = {
           },
         ]
       }
+      course_instructors: {
+        Row: {
+          assigned_by: string | null
+          course_id: string
+          created_at: string
+          id: string
+          instructor_id: string
+          updated_at: string
+        }
+        Insert: {
+          assigned_by?: string | null
+          course_id: string
+          created_at?: string
+          id?: string
+          instructor_id: string
+          updated_at?: string
+        }
+        Update: {
+          assigned_by?: string | null
+          course_id?: string
+          created_at?: string
+          id?: string
+          instructor_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "course_instructors_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       course_modules: {
         Row: {
           course_id: string
@@ -577,6 +612,7 @@ export type Database = {
           created_at: string | null
           full_name: string
           id: string
+          is_active: boolean
           role: string | null
           updated_at: string | null
           user_id: string
@@ -586,6 +622,7 @@ export type Database = {
           created_at?: string | null
           full_name: string
           id?: string
+          is_active?: boolean
           role?: string | null
           updated_at?: string | null
           user_id: string
@@ -595,6 +632,7 @@ export type Database = {
           created_at?: string | null
           full_name?: string
           id?: string
+          is_active?: boolean
           role?: string | null
           updated_at?: string | null
           user_id?: string
@@ -887,6 +925,41 @@ export type Database = {
           },
         ]
       }
+      student_feedback: {
+        Row: {
+          author_id: string
+          course_id: string | null
+          created_at: string
+          feedback: string
+          id: string
+          student_id: string
+        }
+        Insert: {
+          author_id: string
+          course_id?: string | null
+          created_at?: string
+          feedback: string
+          id?: string
+          student_id: string
+        }
+        Update: {
+          author_id?: string
+          course_id?: string | null
+          created_at?: string
+          feedback?: string
+          id?: string
+          student_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "student_feedback_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       student_groups: {
         Row: {
           course_id: string | null
@@ -1059,6 +1132,7 @@ export type Database = {
     }
     Functions: {
       get_current_user_role: { Args: never; Returns: string }
+      is_course_instructor: { Args: { _course_id: string }; Returns: boolean }
     }
     Enums: {
       [_ in never]: never
