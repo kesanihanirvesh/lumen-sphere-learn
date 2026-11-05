@@ -22,6 +22,7 @@ interface Stats {
 export default function AdminDashboard() {
   const { user, profile } = useAuth();
   const navigate = useNavigate();
+  const [activeTab, setActiveTab] = useState('courses');
   const [stats, setStats] = useState<Stats>({
     totalCourses: 0,
     totalStudents: 0,
@@ -84,7 +85,10 @@ export default function AdminDashboard() {
 
       {/* Stats Overview */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <Card className="cursor-pointer hover:shadow-lg transition-all">
+        <Card
+          className="cursor-pointer hover:shadow-lg transition-all"
+          onClick={() => setActiveTab('courses')}
+        >
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total Courses</CardTitle>
             <BookOpen className="h-4 w-4 text-muted-foreground" />
@@ -94,7 +98,10 @@ export default function AdminDashboard() {
             <p className="text-xs text-muted-foreground">Active learning paths</p>
           </CardContent>
         </Card>
-        <Card className="cursor-pointer hover:shadow-lg transition-all">
+        <Card
+          className="cursor-pointer hover:shadow-lg transition-all"
+          onClick={() => setActiveTab('students')}
+        >
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Students</CardTitle>
             <Users className="h-4 w-4 text-muted-foreground" />
@@ -104,7 +111,10 @@ export default function AdminDashboard() {
             <p className="text-xs text-muted-foreground">Registered learners</p>
           </CardContent>
         </Card>
-        <Card className="cursor-pointer hover:shadow-lg transition-all">
+        <Card
+          className="cursor-pointer hover:shadow-lg transition-all"
+          onClick={() => setActiveTab('instructors')}
+        >
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Instructors</CardTitle>
             <Users className="h-4 w-4 text-muted-foreground" />
@@ -114,7 +124,10 @@ export default function AdminDashboard() {
             <p className="text-xs text-muted-foreground">Active educators</p>
           </CardContent>
         </Card>
-        <Card className="cursor-pointer hover:shadow-lg transition-all">
+        <Card
+          className="cursor-pointer hover:shadow-lg transition-all"
+          onClick={() => setActiveTab('groups')}
+        >
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Student Groups</CardTitle>
             <UserPlus className="h-4 w-4 text-muted-foreground" />
@@ -127,7 +140,7 @@ export default function AdminDashboard() {
       </div>
 
       {/* Management tabs */}
-      <Tabs defaultValue="courses" className="space-y-4">
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
         <TabsList className="flex-wrap h-auto">
           <TabsTrigger value="courses">Courses</TabsTrigger>
           <TabsTrigger value="students">Students</TabsTrigger>
