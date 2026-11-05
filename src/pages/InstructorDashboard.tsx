@@ -44,10 +44,17 @@ interface StudentProgress {
   last_activity: string;
 }
 
+interface StudentListItem {
+  userId: string;
+  fullName: string;
+  courses: { id: string; title: string; progress: number }[];
+}
+
 export default function InstructorDashboard() {
   const { user, profile } = useAuth();
   const [courses, setCourses] = useState<Course[]>([]);
   const [recentProgress, setRecentProgress] = useState<StudentProgress[]>([]);
+  const [studentList, setStudentList] = useState<StudentListItem[]>([]);
   const [stats, setStats] = useState({
     totalCourses: 0,
     totalStudents: 0,
@@ -64,25 +71,64 @@ export default function InstructorDashboard() {
 
   const fetchInstructorData = async () => {
     try {
-      // Fetch instructor's courses with enrollment data
-      const { data: coursesData, error: coursesError } = await supabase
-        .from('courses')
-        .select(`
-          *,
-          enrollments(
-            id, 
-            student_id, 
-            progress,
-            enrolled_at,
-            student:profiles!enrollments_student_id_fkey(full_name)
-          )
-        `)
-        .eq('instructor_id', user?.id)
-        .order('created_at', { ascending: false });
+      const ownedSelect = `
+        *,
+        enrollments(
+          id,
+          student_id,
+          progress,
+          enrolled_at,
+          student:profiles!enrollments_student_id_fkey(full_name)
+        )
+      `;
 
-      if (coursesError) throw coursesError;
+      // Courses the instructor owns plus courses assigned to them
+      const [ownedRes, assignedRes] = await Promise.all([
+        supabase
+          .from('courses')
+          .select(ownedSelect)
+          .eq('instructor_id', user?.id)
+          .order('created_at', { ascending: false }),
+        supabase.from('course_instructors').select('course_id').eq('instructor_id', user?.id),
+      ]);
+      if (ownedRes.error) throw ownedRes.error;
+      if (assignedRes.error) throw assignedRes.error;
 
-      setCourses(coursesData || []);
+      const owned = ownedRes.data || [];
+      const ownedIds = new Set(owned.map((c: any) => c.id));
+      const assignedIds = (assignedRes.data || [])
+        .map((a: any) => a.course_id)
+        .filter((id: string) => !ownedIds.has(id));
+
+      let coursesData: any[] = owned;
+      if (assignedIds.length) {
+        const { data: assignedCourses, error: assignedCoursesError } = await supabase
+          .from('courses')
+          .select(ownedSelect)
+          .in('id', assignedIds)
+          .order('created_at', { ascending: false });
+        if (assignedCoursesError) throw assignedCoursesError;
+        coursesData = [...owned, ...(assignedCourses || [])];
+      }
+
+      setCourses(coursesData);
+
+      // Build per-student roster for the Students tab
+      const byStudent = new Map<string, StudentListItem>();
+      coursesData.forEach((course: any) => {
+        (course.enrollments || []).forEach((e: any) => {
+          const entry = byStudent.get(e.student_id) || {
+            userId: e.student_id,
+            fullName: e.student?.full_name || 'Unknown',
+            courses: [],
+          };
+          entry.courses.push({ id: course.id, title: course.title, progress: e.progress || 0 });
+          byStudent.set(e.student_id, entry);
+        });
+      });
+      setStudentList(
+        Array.from(byStudent.values()).sort((a, b) => a.fullName.localeCompare(b.fullName))
+      );
 
       // Calculate stats
       const totalStudents = new Set(
@@ -95,6 +141,8 @@ export default function InstructorDashboard() {
         : 0;
 
       // Get recent student progress
+      const courseIds = coursesData?.map((c: any) => c.id) || [];
+      const safeIds = courseIds.length ? courseIds : ['00000000-0000-0000-0000-000000000000'];
       const { data: progressData, error: progressError } = await supabase
         .from('student_progress')
         .select(`
@@ -102,7 +150,7 @@ export default function InstructorDashboard() {
           student:profiles!student_progress_student_id_fkey(full_name),
           course:courses!student_progress_course_id_fkey(title)
         `)
-        .in('course_id', coursesData?.map(c => c.id) || [])
+        .in('course_id', safeIds)
         .order('updated_at', { ascending: false })
         .limit(10);
 
@@ -245,6 +293,7 @@ export default function InstructorDashboard() {
           <Tabs defaultValue="courses" className="space-y-6">
             <TabsList>
               <TabsTrigger value="courses">My Courses</TabsTrigger>
+              <TabsTrigger value="students">Students</TabsTrigger>
               <TabsTrigger value="progress">Student Progress</TabsTrigger>
               <TabsTrigger value="analytics">Analytics</TabsTrigger>
             </TabsList>
@@ -313,6 +362,49 @@ export default function InstructorDashboard() {
                   </div>
                 )}
               </div>
+            </TabsContent>
+
+            <TabsContent value="students" className="space-y-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle>My Students</CardTitle>
+                  <CardDescription>
+                    Everyone enrolled in the courses you own or are assigned to
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    {studentList.map((s) => (
+                      <div
+                        key={s.userId}
+                        className="flex items-center justify-between gap-4 p-4 border rounded-lg flex-wrap"
+                      >
+                        <div className="space-y-1">
+                          <div className="font-medium">{s.fullName}</div>
+                          <div className="flex flex-wrap gap-1">
+                            {s.courses.map((c) => (
+                              <Badge key={c.id} variant="outline">
+                                {c.title}: {c.progress}%
+                              </Badge>
+                            ))}
+                          </div>
+                        </div>
+                        <Link to={`/progress/${s.userId}`}>
+                          <Button size="sm" variant="outline">
+                            <BarChart3 className="mr-2 h-4 w-4" />
+                            View Progress
+                          </Button>
+                        </Link>
+                      </div>
+                    ))}
+                    {studentList.length === 0 && (
+                      <div className="text-center py-8 text-muted-foreground">
+                        No students enrolled yet.
+                      </div>
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
             </TabsContent>
 
             <TabsContent value="progress" className="space-y-6">

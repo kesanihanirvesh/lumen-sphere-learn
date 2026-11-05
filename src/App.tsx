@@ -31,6 +31,7 @@ import AddStudent from "./pages/AddStudent";
 import InstructorSignup from "./pages/InstructorSignup";
 import StudentSignup from "./pages/StudentSignup";
 import ListView from "./components/dashboard/ListView";
+import StudentProgress from "./pages/StudentProgress";
 import AddTopic from "./pages/AddTopic";
 import Manage_module from "./pages/Manage_module";
 import CreateAssignment from "./pages/CreateAssignment";
@@ -142,6 +143,17 @@ const App = () => (
                     <PrivateRoute>
                       <RoleRoute allowedRoles={["instructor"]}>
                         <InstructorDashboard />
+                      </RoleRoute>
+                    </PrivateRoute>
+                  }
+                />
+
+                <Route
+                  path="/progress/:userId"
+                  element={
+                    <PrivateRoute>
+                      <RoleRoute allowedRoles={["instructor", "admin"]}>
+                        <StudentProgress />
                       </RoleRoute>
                     </PrivateRoute>
                   }
