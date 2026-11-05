@@ -22,6 +22,7 @@ interface Stats {
 export default function AdminDashboard() {
   const { user, profile } = useAuth();
   const navigate = useNavigate();
+  const [activeTab, setActiveTab] = useState('courses');
   const [stats, setStats] = useState<Stats>({
     totalCourses: 0,
     totalStudents: 0,
