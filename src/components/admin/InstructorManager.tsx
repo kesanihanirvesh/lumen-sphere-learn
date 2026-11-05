@@ -95,7 +95,7 @@ export default function InstructorManager() {
     if (!editForm.fullName.trim()) { toast.error('Name is required'); return; }
     setSaving(true);
     try {
-      const updates: Promise<any>[] = [
+      const updates = [
         supabase.from('profiles').update({ full_name: editForm.fullName.trim() }).eq('user_id', editing.user_id),
       ];
       if (editForm.email.trim() || editForm.course.trim()) {

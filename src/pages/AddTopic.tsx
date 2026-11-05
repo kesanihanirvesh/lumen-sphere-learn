@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { console } from "inspector";
 
 export default function AddTopic() {
   const { moduleId } = useParams(); // from URL
