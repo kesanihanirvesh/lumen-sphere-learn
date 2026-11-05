@@ -95,18 +95,22 @@ export default function InstructorManager() {
     if (!editForm.fullName.trim()) { toast.error('Name is required'); return; }
     setSaving(true);
     try {
-      const updates = [
-        supabase.from('profiles').update({ full_name: editForm.fullName.trim() }).eq('user_id', editing.user_id),
-      ];
+      const results: { error: { message: string } | null }[] = [];
+      const profileRes = await supabase
+        .from('profiles')
+        .update({ full_name: editForm.fullName.trim() })
+        .eq('user_id', editing.user_id);
+      results.push(profileRes);
       if (editForm.email.trim() || editForm.course.trim()) {
-        updates.push(
-          supabase.from('instructors').update({
+        const instructorRes = await supabase
+          .from('instructors')
+          .update({
             ...(editForm.email.trim() ? { email: editForm.email.trim() } : {}),
             ...(editForm.course.trim() ? { course: editForm.course.trim() } : {}),
-          }).eq('user_id', editing.user_id)
-        );
+          })
+          .eq('user_id', editing.user_id);
+        results.push(instructorRes);
       }
-      const results = await Promise.all(updates);
       const firstError = results.find((r) => r.error)?.error;
       if (firstError) throw firstError;
       toast.success('Instructor updated');
