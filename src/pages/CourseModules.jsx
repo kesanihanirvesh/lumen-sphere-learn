@@ -168,6 +168,13 @@ export default function CourseModules() {
         <h2 className="text-2xl font-semibold text-gray-800">Course Modules</h2>
         <div className="flex gap-3">
           <Button
+            onClick={() => navigate("/admin-dashboard")}
+            variant="outline"
+            className="border-gray-300 text-gray-700 hover:bg-gray-100 shadow-sm rounded-lg"
+          >
+            ← Back to Dashboard
+          </Button>
+          <Button
             onClick={() => handleCreateAssignment()}
             className="bg-blue-600 hover:bg-green-700 text-white shadow-md"
           >
