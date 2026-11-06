@@ -10,7 +10,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
 import { toast } from 'sonner';
-import { Plus, Users, BookOpen, Pencil, Trash2, UserPlus, UserMinus, Settings2 } from 'lucide-react';
+import { Plus, Users, BookOpen, Pencil, Trash2, UserPlus, UserMinus, Settings2, Layers } from 'lucide-react';
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter,
 } from '@/components/ui/dialog';
