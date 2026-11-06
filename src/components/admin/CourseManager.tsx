@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/components/auth/AuthProvider';
 import { Button } from '@/components/ui/button';
@@ -9,7 +10,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
 import { toast } from 'sonner';
-import { Plus, Users, BookOpen, Pencil, Trash2, UserPlus, UserMinus, Settings2 } from 'lucide-react';
+import { Plus, Users, BookOpen, Pencil, Trash2, UserPlus, UserMinus, Settings2, Layers } from 'lucide-react';
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter,
 } from '@/components/ui/dialog';
@@ -57,6 +58,7 @@ const emptyForm = { title: '', description: '', category: '', difficulty_level: 
 
 export default function CourseManager() {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [courses, setCourses] = useState<Course[]>([]);
   const [instructors, setInstructors] = useState<Profile[]>([]);
   const [students, setStudents] = useState<Profile[]>([]);
@@ -353,6 +355,9 @@ export default function CourseManager() {
                   <Switch checked={c.is_active} onCheckedChange={(v) => toggleActive(c, v)} />
                   <span className="text-muted-foreground">Active</span>
                 </div>
+                <Button size="sm" variant="outline" onClick={() => navigate(`/courses/${c.id}/modules`)}>
+                  <Layers className="h-4 w-4 mr-1" />Modules
+                </Button>
                 <Button size="sm" variant="outline" onClick={() => setPeopleCourse(c)}>
                   <Settings2 className="h-4 w-4 mr-1" />People
                 </Button>
