@@ -355,6 +355,9 @@ export default function CourseManager() {
                   <Switch checked={c.is_active} onCheckedChange={(v) => toggleActive(c, v)} />
                   <span className="text-muted-foreground">Active</span>
                 </div>
+                <Button size="sm" variant="outline" onClick={() => navigate(`/courses/${c.id}/modules`)}>
+                  <Layers className="h-4 w-4 mr-1" />Modules
+                </Button>
                 <Button size="sm" variant="outline" onClick={() => setPeopleCourse(c)}>
                   <Settings2 className="h-4 w-4 mr-1" />People
                 </Button>
