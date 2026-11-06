@@ -58,6 +58,7 @@ const emptyForm = { title: '', description: '', category: '', difficulty_level: 
 
 export default function CourseManager() {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [courses, setCourses] = useState<Course[]>([]);
   const [instructors, setInstructors] = useState<Profile[]>([]);
   const [students, setStudents] = useState<Profile[]>([]);
