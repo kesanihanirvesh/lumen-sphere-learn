@@ -48,6 +48,12 @@ export default function Dashboard() {
   }, [user, loading, navigate]);
 
   useEffect(() => {
+    if (!loading && profile?.role === 'instructor') {
+      navigate('/instructor-dashboard', { replace: true });
+    }
+  }, [profile?.role, loading, navigate]);
+
+  useEffect(() => {
     if (user) {
       fetchEnrollments();
     }

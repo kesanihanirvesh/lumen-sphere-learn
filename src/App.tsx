@@ -70,7 +70,7 @@ const App = () => (
                   path="/dashboard"
                   element={
                     <PrivateRoute>
-                      <RoleRoute allowedRoles={["student","admin"]}>
+                      <RoleRoute allowedRoles={["student", "instructor", "admin"]}>
                         <Dashboard />
                       </RoleRoute>
                     </PrivateRoute>
